@@ -1,0 +1,7 @@
+apiVersion: projectcalico.org/v3
+kind: IPReservation
+metadata:
+  name: crpd-reservation
+spec:
+  reservedCIDRs:
+    - 172.16.0.0/24

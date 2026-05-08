@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+   name: crpd
+   namespace: default
+   labels:
+     app: crpd
+spec:
+   selector:
+     matchLabels:
+       app: crpd
+   replicas: 3
+   template:
+     metadata:
+       labels:
+         app: crpd
+       annotations:
+         deployment.kubernetes.io/revision: "1"
+       generation: 2
+     spec:
+       containers:
+       - name: crpd
+         image: "s-artifactory.juniper.net/junos-docker-local/warthog/crpd:25.2R1.6"
+         imagePullPolicy: Never

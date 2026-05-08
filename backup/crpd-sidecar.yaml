@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: crpd-nuc1
+  namespace: default
+spec:
+  serviceName: crpd-nuc1
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: crpd-nuc1
+
+  template:
+    metadata:
+      labels:
+        app: crpd-nuc1
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: workload
+                operator: In
+                values:
+                - crpd-nuc1
+
+      containers:
+      - name: crpd
+        image: "s-artifactory.juniper.net/junos-docker-local/warthog/crpd:25.2R1.6"
+        imagePullPolicy: Never
+
+        securityContext:
+          privileged: true
+
+        ports:
+          - containerPort: 179
+            name: bgp
+          - containerPort: 2022
+            name: ssh
+
+        volumeMounts:
+          - name: varlog
+            mountPath: /var/log
+          - name: config
+            mountPath: /config
+
+  volumeClaimTemplates:
+    - metadata:
+        name: varlog
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+
+    - metadata:
+        name: config
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+

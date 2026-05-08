@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crpd-nuc2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crpd-nuc2
+  template:
+    metadata:
+      labels:
+        app: crpd-nuc2
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: workload
+                operator: In
+                values:
+                - app
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: crpd-nuc2
+            topologyKey: kubernetes.io/hostname
+      containers:
+      - name: crpd
+        image: "s-artifactory.juniper.net/junos-docker-local/warthog/crpd:25.2R1.6"
+        imagePullPolicy: Never

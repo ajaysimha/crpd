@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crpd-nuc2
+  namespace: crpd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crpd-nuc2
+  template:
+    metadata:
+      annotations:
+        "cni.projectcalico.org/ipAddrs": "[\"172.16.0.102\"]"
+      labels:
+        app: crpd-nuc2
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: workload
+                operator: In
+                values:
+                - crpd-nuc2
+      containers:
+      - name: crpd
+        image: "s-artifactory.juniper.net/junos-docker-local/warthog/crpd:25.2R1.6"
+        imagePullPolicy: Never
+        securityContext:
+          privileged: true
+        ports:
+          - containerPort: 179
+        volumeMounts:
+         - name: crpd-nuc2-varlog
+           mountPath: /var/log
+         - name: crpd-nuc2-config
+           mountPath: /config
+      volumes:
+         - name: crpd-nuc2-varlog
+           persistentVolumeClaim:
+             claimName: crpd-nuc2-varlog-pvc
+         - name: crpd-nuc2-config
+           persistentVolumeClaim:
+             claimName: crpd-nuc2-config-pvc
